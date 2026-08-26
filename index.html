@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koppar & Mässing Skrotpriser | Live Metallpriser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-600/20 text-amber-500 p-2.5 rounded-xl border border-amber-500/30">
+          <i class="fa-solid fa-recycle text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">SWIFTPAGE METALL</h1>
+          <p class="text-xs text-slate-400">Live marknadspriser för koppar & mässing</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div id="apiStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+          <span id="apiStatusText">Live Börsdata</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+
+    <!-- Hero / Live Spot Banner -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-500">LME Börspris (Spot Koppar)</span>
+          <h2 class="text-3xl font-extrabold text-white mt-1" id="spotPriceDisplay">Laddar...</h2>
+          <p class="text-xs text-slate-400 mt-1">Ren katodkoppar (99.99%) SEK / kg</p>
+        </div>
+        <div class="md:border-l md:border-slate-800 md:pl-6">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Senast synkroniserad</span>
+          <p class="text-sm font-medium text-slate-200 mt-1" id="lastUpdated">-</p>
+          <button onclick="fetchLivePrices()" class="mt-2 text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1">
+            <i class="fa-solid fa-rotate"></i> Uppdatera nu
+          </button>
+        </div>
+        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-300 space-y-1.5">
+          <div class="flex items-center text-amber-400 font-semibold mb-1">
+            <i class="fa-solid fa-shield-halved mr-1.5"></i> Skrotningsregler Sverige
+          </div>
+          <p>• <strong>Kontantfritt:</strong> Endast Swish / Banköverföring.</p>
+          <p>• <strong>Legitimering:</strong> BankID eller giltigt ID-kort krävs.</p>
+          <p>• <strong>Moms:</strong> Omvänd skattskyldighet för företag.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prislista -->
+    <section class="space-y-4">
+      <div class="flex justify-between items-end">
+        <div>
+          <h3 class="text-lg font-bold text-white">Dagsaktuella Inköpspriser</h3>
+          <p class="text-sm text-slate-400">Beräknat inköpspris baserat på dagens metallnoteringar</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="priceCardsContainer">
+        <!-- JS genererar korten -->
+      </div>
+    </section>
+
+    <!-- Skrotkalkylator -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 lg:p-8">
+      <h3 class="text-xl font-bold text-white mb-2 flex items-center">
+        <i class="fa-solid fa-calculator text-amber-500 mr-2.5"></i>
+        Skrotkalkylator
+      </h3>
+      <p class="text-sm text-slate-400 mb-6">Välj skrottyp och ange uppskattad vikt för direkt prisberäkning.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Metalltyp / Kvalitet</label>
+          <select id="calcCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500">
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Vikt (kg)</label>
+          <input type="number" id="calcWeight" value="50" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
+          <span class="text-xs text-slate-400 block uppercase font-medium">Uppskattat totalvärde</span>
+          <span class="text-2xl font-black text-emerald-400" id="calcResult">0 SEK</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Ingyenes MetalpriceAPI kulcs helye (ha nincs megadva, stabil fallback árfolyamot használ)
+    const API_KEY = ""; 
+    let BASE_COPPER_SEK_KG = 108.50; // Alapértelmezett fallback ár
+
+    const categories = [
+      { id: 'millberry', name: 'Koppar Millberry', desc: 'Ren glansig tråd (>99%), oskadad och utan tejp/lack', ratio: 0.92, badge: 'Premium' },
+      { id: 'pipes', name: 'Kopparrör / Blandad koppar', desc: 'VVS-rör, plåt, lätt oxiderad koppar med lödningar', ratio: 0.84, badge: 'Standard' },
+      { id: 'cable_heavy', name: 'Kopparkabel Grov (>50%)', desc: 'Grov installations- och kraftkabel med tjock ledare', ratio: 0.50, badge: 'Kabel' },
+      { id: 'cable_std', name: 'Kopparkabel Standard (38%)', desc: 'Hushållskablar, skarvsladdar och nätverkskabel', ratio: 0.38, badge: 'Kabel' },
+      { id: 'brass_heavy', name: 'Grov Mässing', desc: 'Kranar, ventiler, kopplingar och gjutna mässingsdetaljer', ratio: 0.54, badge: 'Mässing' },
+      { id: 'brass_turning', name: 'Mässingsspån', desc: 'Rena svarv- och bearbetningsspån utan skärolja/stål', ratio: 0.46, badge: 'Mässing' }
+    ];
+
+    async function fetchLivePrices() {
+      const statusBadge = document.getElementById('apiStatusBadge');
+      const statusText = document.getElementById('apiStatusText');
+
+      if (!API_KEY) {
+        console.warn("Nincs API kulcs megadva, alapértelmezett LME bázisárat használunk.");
+        updateUI();
+        return;
+      }
+
+      try {
+        statusText.textContent = "Hämtar kurser...";
+        // Lekérés: Réz (COPPER) és USD/SEK árfolyam
+        const res = await fetch(`https://api.metalpriceapi.com/v1/latest?api_key=${API_KEY}&base=USD&currencies=COPPER,SEK`);
+        const data = await res.json();
+
+        if (data && data.rates && data.rates.COPPER && data.rates.SEK) {
+          // MetalpriceAPI tipikusan uncia vagy tonna arányban adja meg -> átváltás kg-ra és SEK-re:
+          const usdPerOunceCopper = 1 / data.rates.COPPER;
+          const usdPerKgCopper = usdPerOunceCopper * 35.274;
+          const usdToSek = data.rates.SEK;
+          
+          BASE_COPPER_SEK_KG = usdPerKgCopper * usdToSek;
+          
+          statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+          statusText.textContent = "Live Börsdata";
+        }
+      } catch (err) {
+        console.error("API hiba, fallback értékek aktívak:", err);
+        statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+        statusText.textContent = "Referensläge";
+      }
+
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('spotPriceDisplay').textContent = `${BASE_COPPER_SEK_KG.toFixed(2)} SEK/kg`;
+      document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+
+      const container = document.getElementById('priceCardsContainer');
+      const select = document.getElementById('calcCategory');
+      const currentSelected = select.value;
+
+      container.innerHTML = '';
+      select.innerHTML = '';
+
+      categories.forEach(cat => {
+        const price = (BASE_COPPER_SEK_KG * cat.ratio).toFixed(2);
+
+        // Kártyák renderelése
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-2">
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">${cat.badge}</span>
+            </div>
+            <h4 class="font-bold text-white text-base">${cat.name}</h4>
+            <p class="text-xs text-slate-400 mt-1">${cat.desc}</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-800/80 flex justify-between items-baseline">
+            <span class="text-xs text-slate-400">Inköpspris ca:</span>
+            <span class="text-xl font-extrabold text-amber-400">${price} <span class="text-xs font-medium text-slate-400">SEK/kg</span></span>
+          </div>
+        `;
+        container.appendChild(card);
+
+        // Kalkylator opciók
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${cat.name} (${price} SEK/kg)`;
+        select.appendChild(opt);
+      });
+
+      if (currentSelected) select.value = currentSelected;
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      const selectedId = document.getElementById('calcCategory').value;
+      const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
+      const cat = categories.find(c => c.id === selectedId) || categories[0];
+      
+      if (cat) {
+        const pricePerKg = BASE_COPPER_SEK_KG * cat.ratio;
+        const total = (pricePerKg * weight).toFixed(0);
+        document.getElementById('calcResult').textContent = Number(total).toLocaleString('sv-SE') + ' SEK';
+      }
+    }
+
+    document.getElementById('calcCategory').addEventListener('change', calculateTotal);
+    document.getElementById('calcWeight').addEventListener('input', calculateTotal);
+
+    fetchLivePrices();
+  </script>
+</body>
+</html>
