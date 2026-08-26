@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koppar & Mässing Skrotpriser | Live Metallpriser</title>
+  <title>KOPPAR | Dagsaktuella Skrotpriser & Återvinning</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col justify-between">
 
   <!-- Header -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
@@ -17,77 +17,63 @@
           <i class="fa-solid fa-recycle text-xl"></i>
         </div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight text-white">SWIFTPAGE METALL</h1>
-          <p class="text-xs text-slate-400">Live marknadspriser för koppar & mässing</p>
+          <h1 class="text-2xl font-black tracking-wider text-white">KOPPAR</h1>
+          <p class="text-xs text-slate-400">Metallåtervinning & Aktuella Inköpspriser</p>
         </div>
       </div>
-      <div class="text-right">
-        <div id="apiStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-          <span id="apiStatusText">Live Börsdata</span>
-        </div>
+      
+      <!-- Snabblänkar kontakt -->
+      <div class="hidden sm:flex items-center space-x-4 text-xs font-medium">
+        <a href="tel:+46000000000" id="headerPhone" class="flex items-center gap-1.5 text-slate-300 hover:text-amber-400 transition">
+          <i class="fa-solid fa-phone text-amber-500"></i>
+          <span>Ring oss</span>
+        </a>
+        <a href="mailto:koppar.skrot@gmail.com" id="headerEmail" class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-amber-400 hover:bg-slate-700 transition">
+          <i class="fa-solid fa-envelope"></i>
+          <span>koppar.skrot@gmail.com</span>
+        </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
-
-    <!-- Hero / Live Spot Banner -->
-    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 shadow-xl">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-amber-500">LME Börspris (Spot Koppar)</span>
-          <h2 class="text-3xl font-extrabold text-white mt-1" id="spotPriceDisplay">Laddar...</h2>
-          <p class="text-xs text-slate-400 mt-1">Ren katodkoppar (99.99%) SEK / kg</p>
-        </div>
-        <div class="md:border-l md:border-slate-800 md:pl-6">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Senast synkroniserad</span>
-          <p class="text-sm font-medium text-slate-200 mt-1" id="lastUpdated">-</p>
-          <button onclick="fetchLivePrices()" class="mt-2 text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1">
-            <i class="fa-solid fa-rotate"></i> Uppdatera nu
-          </button>
-        </div>
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-300 space-y-1.5">
-          <div class="flex items-center text-amber-400 font-semibold mb-1">
-            <i class="fa-solid fa-shield-halved mr-1.5"></i> Skrotningsregler Sverige
-          </div>
-          <p>• <strong>Kontantfritt:</strong> Endast Swish / Banköverföring.</p>
-          <p>• <strong>Legitimering:</strong> BankID eller giltigt ID-kort krävs.</p>
-          <p>• <strong>Moms:</strong> Omvänd skattskyldighet för företag.</p>
-        </div>
-      </div>
-    </section>
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-12 flex-grow">
 
     <!-- Prislista -->
     <section class="space-y-4">
-      <div class="flex justify-between items-end">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2">
         <div>
-          <h3 class="text-lg font-bold text-white">Dagsaktuella Inköpspriser</h3>
-          <p class="text-sm text-slate-400">Beräknat inköpspris baserat på dagens metallnoteringar</p>
+          <h2 class="text-2xl font-bold text-white">Dagsaktuella Inköpspriser</h2>
+          <p class="text-sm text-slate-400">Gäller för ren och sorterad metall vid leverans</p>
+        </div>
+        <div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg inline-flex items-center self-start">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+          Senast uppdaterad: <span id="lastUpdated" class="ml-1 font-semibold text-slate-200">-</span>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="priceCardsContainer">
-        <!-- JS genererar korten -->
+        <!-- JS fyller på korten -->
       </div>
     </section>
 
     <!-- Skrotkalkylator -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 lg:p-8">
-      <h3 class="text-xl font-bold text-white mb-2 flex items-center">
-        <i class="fa-solid fa-calculator text-amber-500 mr-2.5"></i>
-        Skrotkalkylator
-      </h3>
-      <p class="text-sm text-slate-400 mb-6">Välj skrottyp och ange uppskattad vikt för direkt prisberäkning.</p>
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 lg:p-8 shadow-xl">
+      <div class="mb-6">
+        <h3 class="text-xl font-bold text-white flex items-center">
+          <i class="fa-solid fa-calculator text-amber-500 mr-2.5"></i>
+          Skrotkalkylator
+        </h3>
+        <p class="text-sm text-slate-400 mt-1">Beräkna det uppskattade värdet direkt baserat på metalltyp och vikt.</p>
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Metalltyp / Kvalitet</label>
+          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Välj Metall / Fraktion</label>
           <select id="calcCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500">
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Vikt (kg)</label>
+          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">Vikt i kilo (kg)</label>
           <input type="number" id="calcWeight" value="50" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" />
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
@@ -97,61 +83,110 @@
       </div>
     </section>
 
+    <!-- Kontaktsektion -->
+    <section class="bg-gradient-to-r from-slate-900 via-amber-950/20 to-slate-900 border border-slate-800 rounded-2xl p-6 lg:p-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div>
+          <h3 class="text-lg font-bold text-white">Vill du sälja eller har du större volymer?</h3>
+          <p class="text-sm text-slate-400 mt-1">Kontakta oss för dagsaktuella offerter, containeruthyrning eller hämtning.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-4 justify-start md:justify-end">
+          <a href="tel:+46000000000" id="actionPhoneBtn" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow-lg shadow-amber-500/10">
+            <i class="fa-solid fa-phone mr-2"></i>
+            <span id="displayPhoneNumber">+46 XX XXX XX XX</span>
+          </a>
+          <a href="mailto:koppar.skrot@gmail.com" id="actionEmailBtn" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold transition">
+            <i class="fa-solid fa-envelope mr-2 text-amber-400"></i>
+            <span id="displayEmail">koppar.skrot@gmail.com</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skrotningsregler & Information (Az oldal alján) -->
+    <section class="border-t border-slate-800/80 pt-8 pb-4">
+      <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4 text-center sm:text-left">
+        Regler för metallförsäljning i Sverige
+      </h4>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex gap-3">
+          <div class="text-amber-400 text-lg"><i class="fa-solid fa-ban"></i></div>
+          <div>
+            <strong class="text-white block mb-0.5">Kontantfri hantering</strong>
+            Enligt svensk lag sker all utbetalning spårbart via Swish eller Bankgiro/kontoöverföring.
+          </div>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex gap-3">
+          <div class="text-amber-400 text-lg"><i class="fa-solid fa-id-card"></i></div>
+          <div>
+            <strong class="text-white block mb-0.5">Legitimationskrav</strong>
+            Giltig legitimation (BankID, körkort eller pass) krävs vid all inlämning av metallskrot.
+          </div>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex gap-3">
+          <div class="text-amber-400 text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <div>
+            <strong class="text-white block mb-0.5">Omvänd moms (Företag)</strong>
+            För momsregistrerade företag tillämpas omvänd skattskyldighet för mervärdesskatt på skrot.
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      <p>&copy; <span id="currentYear"></span> KOPPAR. Alla rättigheter förbehållna.</p>
+    </div>
+  </footer>
+
+  <!-- Script & Logik -->
   <script>
-    // Ingyenes MetalpriceAPI kulcs helye (ha nincs megadva, stabil fallback árfolyamot használ)
-    const API_KEY = ""; 
-    let BASE_COPPER_SEK_KG = 108.50; // Alapértelmezett fallback ár
+    // ==========================================
+    // KONTAKTADATOK BEÁLLÍTÁSA (Itt írd át egyszerűen!)
+    // ==========================================
+    const CONTACT_PHONE = "+46 XX XXX XX XX"; // <- Ide írd be a telefonszámodat, ha megvan
+    const CONTACT_EMAIL = "koppar.skrot@gmail.com"; // <- Ingyenes Gmail cím (szabadon módosítható)
+
+    // ==========================================
+    // ÁR- ÉS KATEGÓRIALOGIKA
+    // ==========================================
+    let BASE_COPPER_SEK_KG = 108.50; // Bázisár
 
     const categories = [
-      { id: 'millberry', name: 'Koppar Millberry', desc: 'Ren glansig tråd (>99%), oskadad och utan tejp/lack', ratio: 0.92, badge: 'Premium' },
-      { id: 'pipes', name: 'Kopparrör / Blandad koppar', desc: 'VVS-rör, plåt, lätt oxiderad koppar med lödningar', ratio: 0.84, badge: 'Standard' },
-      { id: 'cable_heavy', name: 'Kopparkabel Grov (>50%)', desc: 'Grov installations- och kraftkabel med tjock ledare', ratio: 0.50, badge: 'Kabel' },
-      { id: 'cable_std', name: 'Kopparkabel Standard (38%)', desc: 'Hushållskablar, skarvsladdar och nätverkskabel', ratio: 0.38, badge: 'Kabel' },
-      { id: 'brass_heavy', name: 'Grov Mässing', desc: 'Kranar, ventiler, kopplingar och gjutna mässingsdetaljer', ratio: 0.54, badge: 'Mässing' },
-      { id: 'brass_turning', name: 'Mässingsspån', desc: 'Rena svarv- och bearbetningsspån utan skärolja/stål', ratio: 0.46, badge: 'Mässing' }
+      { id: 'millberry', name: 'Koppar Millberry', desc: 'Ren, blank koppartråd utan lack (>99%)', ratio: 0.92, badge: 'Premium' },
+      { id: 'pipes', name: 'Kopparrör / Blandad koppar', desc: 'VVS-rör, plåt, lätt oxiderad med lödningar', ratio: 0.84, badge: 'Standard' },
+      { id: 'cable_heavy', name: 'Kopparkabel Grov (>50%)', desc: 'Kraftkabel och grov installationskabel', ratio: 0.50, badge: 'Kabel' },
+      { id: 'cable_std', name: 'Kopparkabel Standard (38%)', desc: 'Blandad hushålls- och installationskabel', ratio: 0.38, badge: 'Kabel' },
+      { id: 'brass_heavy', name: 'Grov Mässing', desc: 'VVS-armaturer, kranar, ventiler och muttrar', ratio: 0.54, badge: 'Mässing' },
+      { id: 'brass_turning', name: 'Mässingsspån', desc: 'Rena svarv- och bearbetningsspån av mässing', ratio: 0.46, badge: 'Mässing' }
     ];
 
-    async function fetchLivePrices() {
-      const statusBadge = document.getElementById('apiStatusBadge');
-      const statusText = document.getElementById('apiStatusText');
+    function initContactDetails() {
+      // Telefonszámok frissítése
+      const cleanPhone = CONTACT_PHONE.replace(/[^0-9+]/g, '');
+      const phoneBtns = [document.getElementById('headerPhone'), document.getElementById('actionPhoneBtn')];
+      phoneBtns.forEach(btn => { if (btn) btn.href = `tel:${cleanPhone}`; });
+      const displayPhone = document.getElementById('displayPhoneNumber');
+      if (displayPhone) displayPhone.textContent = CONTACT_PHONE;
 
-      if (!API_KEY) {
-        console.warn("Nincs API kulcs megadva, alapértelmezett LME bázisárat használunk.");
-        updateUI();
-        return;
-      }
+      // Email címek frissítése
+      const emailBtns = [document.getElementById('headerEmail'), document.getElementById('actionEmailBtn')];
+      emailBtns.forEach(btn => { if (btn) btn.href = `mailto:${CONTACT_EMAIL}`; });
+      const displayEmail = document.getElementById('displayEmail');
+      if (displayEmail) displayEmail.textContent = CONTACT_EMAIL;
+      const headerEmailSpan = document.querySelector('#headerEmail span');
+      if (headerEmailSpan) headerEmailSpan.textContent = CONTACT_EMAIL;
 
-      try {
-        statusText.textContent = "Hämtar kurser...";
-        // Lekérés: Réz (COPPER) és USD/SEK árfolyam
-        const res = await fetch(`https://api.metalpriceapi.com/v1/latest?api_key=${API_KEY}&base=USD&currencies=COPPER,SEK`);
-        const data = await res.json();
-
-        if (data && data.rates && data.rates.COPPER && data.rates.SEK) {
-          // MetalpriceAPI tipikusan uncia vagy tonna arányban adja meg -> átváltás kg-ra és SEK-re:
-          const usdPerOunceCopper = 1 / data.rates.COPPER;
-          const usdPerKgCopper = usdPerOunceCopper * 35.274;
-          const usdToSek = data.rates.SEK;
-          
-          BASE_COPPER_SEK_KG = usdPerKgCopper * usdToSek;
-          
-          statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
-          statusText.textContent = "Live Börsdata";
-        }
-      } catch (err) {
-        console.error("API hiba, fallback értékek aktívak:", err);
-        statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
-        statusText.textContent = "Referensläge";
-      }
-
-      updateUI();
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
     }
 
     function updateUI() {
-      document.getElementById('spotPriceDisplay').textContent = `${BASE_COPPER_SEK_KG.toFixed(2)} SEK/kg`;
-      document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('sv-SE', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
 
       const container = document.getElementById('priceCardsContainer');
       const select = document.getElementById('calcCategory');
@@ -163,7 +198,6 @@
       categories.forEach(cat => {
         const price = (BASE_COPPER_SEK_KG * cat.ratio).toFixed(2);
 
-        // Kártyák renderelése
         const card = document.createElement('div');
         card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition flex flex-col justify-between';
         card.innerHTML = `
@@ -181,7 +215,6 @@
         `;
         container.appendChild(card);
 
-        // Kalkylator opciók
         const opt = document.createElement('option');
         opt.value = cat.id;
         opt.textContent = `${cat.name} (${price} SEK/kg)`;
@@ -207,7 +240,8 @@
     document.getElementById('calcCategory').addEventListener('change', calculateTotal);
     document.getElementById('calcWeight').addEventListener('input', calculateTotal);
 
-    fetchLivePrices();
+    initContactDetails();
+    updateUI();
   </script>
 </body>
 </html>
